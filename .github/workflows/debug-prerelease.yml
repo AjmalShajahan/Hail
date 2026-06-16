@@ -1,0 +1,67 @@
+name: Debug Prerelease
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - package-rename-no-xposed
+    paths-ignore:
+      - '**.md'
+      - 'fastlane/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, '[skip ci]') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          ./gradlew assembleDebug
+          echo "filename=$(jq -r '.elements.[0].outputFile' app/build/outputs/apk/debug/output-metadata.json)" >> "$GITHUB_ENV"
+          echo "application_id=$(jq -r '.applicationId' app/build/outputs/apk/debug/output-metadata.json)" >> "$GITHUB_ENV"
+          echo "version_name=$(jq -r '.elements.[0].versionName' app/build/outputs/apk/debug/output-metadata.json)" >> "$GITHUB_ENV"
+
+      - name: Collect APK metadata
+        run: |
+          apk="app/build/outputs/apk/debug/${filename}"
+          echo "apk_path=${apk}" >> "$GITHUB_ENV"
+          echo "apk_sha256=$(sha256sum "${apk}" | awk '{print $1}')" >> "$GITHUB_ENV"
+          echo "release_tag=v1.10.0-ajmal-debug.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.filename }}
+          path: ${{ env.apk_path }}
+          if-no-files-found: error
+
+      - name: Create GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${release_tag}" "${apk_path}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --prerelease \
+            --title "Hail Debug ${version_name}" \
+            --notes "Debug prerelease build from ${GITHUB_REF_NAME}.
+
+          - Application ID: ${application_id}
+          - Commit: ${GITHUB_SHA}
+          - APK: ${filename}
+          - SHA-256: ${apk_sha256}"
