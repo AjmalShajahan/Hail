@@ -2,15 +2,12 @@
 
 # Hail 雹
 
-[![Android CI status](https://github.com/aistra0528/Hail/workflows/Android%20CI/badge.svg)](https://github.com/aistra0528/Hail/actions)
 [![Translation status](https://hosted.weblate.org/widgets/hail/-/svg-badge.svg)](https://hosted.weblate.org/engage/hail/)
-[![Downloads](https://img.shields.io/github/downloads/aistra0528/Hail/total.svg)](https://github.com/aistra0528/Hail/releases)
-[![License](https://img.shields.io/github/license/aistra0528/Hail)](LICENSE)
+[![License: GPL v3 or later](https://img.shields.io/badge/license-GPLv3%2B-blue.svg)](LICENSE)
 
-Hail is a free-as-in-freedom software to freeze Android
-apps. [GitHub Releases](https://github.com/aistra0528/Hail/releases)
+Hail is a free-as-in-freedom software to freeze Android apps.
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.aistra.hail/)
+> Modified build notice: this fork changes the application ID to `com.ajmalshajahan.hail` and removes the Xposed module entry points. It is not the official upstream Hail build. See [FORK_NOTICE.md](FORK_NOTICE.md).
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" />
 
@@ -77,13 +74,13 @@ background.
 Issue adb command:
 
 ```shell
-adb shell dpm set-device-owner com.aistra.hail/.receiver.DeviceAdminReceiver
+adb shell dpm set-device-owner com.ajmalshajahan.hail/com.aistra.hail.receiver.DeviceAdminReceiver
 ```
 
 In response, adb prints this message if device owner has been successfully set:
 
 ```
-Success: Device owner set to package com.aistra.hail. Active admin set to component {com.aistra.hail/com.aistra.hail.receiver.DeviceAdminReceiver}
+Success: Device owner set to package com.ajmalshajahan.hail. Active admin set to component {com.ajmalshajahan.hail/com.aistra.hail.receiver.DeviceAdminReceiver}
 ```
 
 Search the message by search engine otherwise.
@@ -99,7 +96,7 @@ The following privapp-permissions is required:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <permissions>
-    <privapp-permissions package="com.aistra.hail">
+    <privapp-permissions package="com.ajmalshajahan.hail">
         <permission name="android.permission.PACKAGE_USAGE_STATS"/>
         <permission name="android.permission.FORCE_STOP_PACKAGES"/>
         <permission name="android.permission.CHANGE_COMPONENT_ENABLED_STATE"/>
@@ -124,11 +121,11 @@ android_app_import {
     presigned: true,
     preprocessed: true,
 
-    required: ["privapp-permissions_com.aistra.hail.xml"]
+    required: ["privapp-permissions_com.ajmalshajahan.hail.xml"]
 }
 
 prebuilt_etc {
-    name: "privapp-permissions_com.aistra.hail.xml",
+    name: "privapp-permissions_com.ajmalshajahan.hail.xml",
     src: "privapp-permissions.xml",
     sub_dir: "permissions",
 }
@@ -172,29 +169,29 @@ adb shell am start -a action -e key value
 
 `action` can be one of the following constants:
 
-- `com.aistra.hail.action.LAUNCH`: Unfreeze and launch target app. If it is unfrozen, it will launch directly.
+- `com.ajmalshajahan.hail.action.LAUNCH`: Unfreeze and launch target app. If it is unfrozen, it will launch directly.
   `key="package"` `value="com.package.name"`
 
-- `com.aistra.hail.action.FREEZE`: Freeze target app. It must be checked at Home. `key="package"`
+- `com.ajmalshajahan.hail.action.FREEZE`: Freeze target app. It must be checked at Home. `key="package"`
   `value="com.package.name"`
 
-- `com.aistra.hail.action.UNFREEZE`: Unfreeze target app. `key="package"` `value="com.package.name"`
+- `com.ajmalshajahan.hail.action.UNFREEZE`: Unfreeze target app. `key="package"` `value="com.package.name"`
 
-- `com.aistra.hail.action.FREEZE_TAG`: Freeze all non-whitelisted apps in the target tag. `key="tag"` `value="Tag name"`
+- `com.ajmalshajahan.hail.action.FREEZE_TAG`: Freeze all non-whitelisted apps in the target tag. `key="tag"` `value="Tag name"`
 
-- `com.aistra.hail.action.UNFREEZE_TAG`: Unfreeze all apps in the target tag. `key="tag"` `value="Tag name"`
+- `com.ajmalshajahan.hail.action.UNFREEZE_TAG`: Unfreeze all apps in the target tag. `key="tag"` `value="Tag name"`
 
-- `com.aistra.hail.action.FREEZE_ALL`: Freeze all apps at Home. `extra` is not necessary.
+- `com.ajmalshajahan.hail.action.FREEZE_ALL`: Freeze all apps at Home. `extra` is not necessary.
 
-- `com.aistra.hail.action.UNFREEZE_ALL`: Unfreeze all apps at Home. `extra` is not necessary.
+- `com.ajmalshajahan.hail.action.UNFREEZE_ALL`: Unfreeze all apps at Home. `extra` is not necessary.
 
-- `com.aistra.hail.action.FREEZE_NON_WHITELISTED`: Freeze all non-whitelisted apps at Home. `extra` is not necessary.
+- `com.ajmalshajahan.hail.action.FREEZE_NON_WHITELISTED`: Freeze all non-whitelisted apps at Home. `extra` is not necessary.
 
-- `com.aistra.hail.action.FREEZE_AUTO`: Auto freeze apps at Home. `extra` is not necessary.
+- `com.ajmalshajahan.hail.action.FREEZE_AUTO`: Auto freeze apps at Home. `extra` is not necessary.
 
-- `com.aistra.hail.action.LOCK`: Lock screen. `extra` is not necessary.
+- `com.ajmalshajahan.hail.action.LOCK`: Lock screen. `extra` is not necessary.
 
-- `com.aistra.hail.action.LOCK_FREEZE`: Freeze all apps at Home and lock screen. `extra` is not necessary.
+- `com.ajmalshajahan.hail.action.LOCK_FREEZE`: Freeze all apps at Home and lock screen. `extra` is not necessary.
 
 or use following `schema`:
 
